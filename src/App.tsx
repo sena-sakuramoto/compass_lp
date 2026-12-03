@@ -173,14 +173,6 @@ const normalizePlans = (value: unknown): CheckoutPlans => {
   };
 };
 
-const formatPrice = (price: number, currency = 'JPY') => {
-  const safePrice = Number.isFinite(price) ? price : 0;
-  if (safePrice === 0) return '無料';
-  if (currency === 'JPY') return `¥${safePrice.toLocaleString()}`;
-  return `${safePrice.toLocaleString()} ${currency}`;
-};
-
-
 type EnterpriseInquiryForm = {
   companyName: string;
   contactName: string;
@@ -362,7 +354,6 @@ function App() {
   const businessPlan = plans.business ?? DEFAULT_PLANS.business;
   const studentPlan = plans.student ?? DEFAULT_PLANS.student;
   const selectedPlan = selectedTier === 'business' ? businessPlan : selectedTier === 'standard' ? standardPlan : smallPlan;
-  const studentPrice = formatPrice(studentPlan.price, studentPlan.currency);
   const studentDomainsLabel = (studentPlan.eligibleDomains ?? DEFAULT_PLANS.student.eligibleDomains ?? []).join(' / ');
   const featuredUpdates = productUpdates.slice(0, 3);
   const plansByTier = { small: smallPlan, standard: standardPlan, business: businessPlan } as const;
@@ -588,7 +579,7 @@ function App() {
             {[
               { k: '対象', v: '建築・施工のチーム' },
               { k: '使う場所', v: 'パソコンとスマホのブラウザ' },
-              { k: '料金', v: `月${formatPrice(smallPlan.price, smallPlan.currency)}から（〜${smallPlan.maxMembers}名）` },
+              { k: '料金', v: '規模・運用に応じた個別案内' },
               { k: '試用', v: smallPlan.trialDays ? `${smallPlan.trialDays}日間無料` : 'デモで操作を確認' },
             ].map((row) => (
               <div key={row.k} className="border-r border-b border-[var(--lp-ink)] px-3 py-3 sm:px-4 sm:py-4">
@@ -754,8 +745,8 @@ function App() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <SectionHead
             no="04 — 料金"
-            title={<>人数で決まる、<br />定額制。</>}
-            lead="Small（〜5名）・Standard（〜15名）・Business（〜40名）の定額制。40名を超える場合はEnterpriseをご案内します。"
+            title={<>規模に応じた、<br />プラン案内。</>}
+            lead="利用人数や運用体制に合わせて、Small・Standard・Business・Enterprise を個別にご案内します。料金はお問い合わせください。"
           />
 
           {planError ? (
@@ -779,15 +770,6 @@ function App() {
                   <th className="py-4 pr-4 text-sm font-bold">人数</th>
                   {PLAN_COLUMNS.map((c) => (
                     <td key={c.tier} className="border-l border-[var(--lp-rule)] px-5 py-4 font-bold">〜{plansByTier[c.tier].maxMembers}名</td>
-                  ))}
-                </tr>
-                <tr className="border-b border-[var(--lp-rule)]">
-                  <th className="py-4 pr-4 text-sm font-bold">月額</th>
-                  {PLAN_COLUMNS.map((c) => (
-                    <td key={c.tier} className="border-l border-[var(--lp-rule)] px-5 py-4">
-                      <span className="f-mono text-[34px] font-semibold tracking-tight">{formatPrice(plansByTier[c.tier].price, plansByTier[c.tier].currency)}</span>
-                      <span className="ml-1 text-sm text-[var(--lp-sub)]">/月</span>
-                    </td>
                   ))}
                 </tr>
                 <tr className="border-b border-[var(--lp-rule)]">
@@ -843,11 +825,7 @@ function App() {
               <div key={tier} className="flex flex-col border-r border-b border-[var(--lp-ink)] p-5 sm:p-6">
                 <p className="f-mono text-xs tracking-[0.15em] text-[var(--lp-sub)]">{label}</p>
                 <p className="mt-1 font-bold text-[var(--lp-ink)]">〜{plan.maxMembers}名</p>
-                <p className="mt-5 flex items-baseline gap-1 text-[var(--lp-ink)]">
-                  <span className="f-mono text-4xl sm:text-[42px] font-semibold tracking-tight">{formatPrice(plan.price, plan.currency)}</span>
-                  <span className="text-sm text-[var(--lp-sub)]">/月</span>
-                </p>
-                <p className="mt-1 text-xs text-[var(--lp-sub)]">
+                <p className="mt-3 text-xs text-[var(--lp-sub)]">
                   {plan.trialDays ? `${plan.trialDays}日間無料トライアル` : 'すぐに利用開始'}
                 </p>
                 <ul className="mt-5 space-y-2 border-t border-[var(--lp-rule)] pt-4 text-sm text-[var(--lp-ink)] flex-grow">
@@ -887,7 +865,7 @@ function App() {
             </div>
             <div className="border-r border-b border-[var(--lp-ink)] p-5 sm:p-6">
               <p className="text-sm text-[var(--lp-ink)]">
-                学生プラン（{studentPrice}/月）は対象ドメイン: {studentDomainsLabel}
+                学生プラン（対象ドメイン: {studentDomainsLabel}）は詳細をお問い合わせください。
               </p>
             </div>
           </div>
@@ -1051,10 +1029,10 @@ function App() {
           />
           <div className="mt-8 grid border-t border-l border-[var(--lp-ink)] md:grid-cols-4">
             {[
-              { k: '会員特典', v: 'Compass 3名分が無料で付属' },
-              { k: '機能', v: 'Smallプラン相当の機能を無料で利用可能' },
+              { k: '会員特典', v: 'Compass 3名分が付属' },
+              { k: '機能', v: '少人数チーム向け機能を利用可能' },
               { k: '学び', v: 'AI学習コンテンツ・勉強会すべて利用可' },
-              { k: '月額料金', v: '¥5,000/月' },
+              { k: '詳細', v: 'サークル案内ページでご確認ください' },
             ].map((row) => (
               <div key={row.k} className="border-r border-b border-[var(--lp-ink)] bg-white p-4 sm:p-5">
                 <p className="f-mono text-[11px] tracking-[0.15em] text-[var(--lp-sub)]">{row.k}</p>
@@ -1236,7 +1214,6 @@ function App() {
                     >
                       <p className="font-semibold text-xs sm:text-sm text-[#1e3a5f]">Small</p>
                       <p className="text-[10px] sm:text-xs text-[#64748b]">〜{smallPlan.maxMembers}名</p>
-                      <p className="text-xs sm:text-sm font-bold text-[#1e3a5f] mt-1">{formatPrice(smallPlan.price, smallPlan.currency)}/月</p>
                     </button>
                     <button
                       type="button"
@@ -1249,7 +1226,6 @@ function App() {
                     >
                       <p className="font-semibold text-xs sm:text-sm text-[#1e3a5f]">Standard</p>
                       <p className="text-[10px] sm:text-xs text-[#64748b]">〜{standardPlan.maxMembers}名</p>
-                      <p className="text-xs sm:text-sm font-bold text-[#1e3a5f] mt-1">{formatPrice(standardPlan.price, standardPlan.currency)}/月</p>
                     </button>
                     <button
                       type="button"
@@ -1262,7 +1238,6 @@ function App() {
                     >
                       <p className="font-semibold text-xs sm:text-sm text-[#1e3a5f]">Business</p>
                       <p className="text-[10px] sm:text-xs text-[#64748b]">〜{businessPlan.maxMembers}名</p>
-                      <p className="text-xs sm:text-sm font-bold text-[#1e3a5f] mt-1">{formatPrice(businessPlan.price, businessPlan.currency)}/月</p>
                     </button>
                   </div>
                   <p className="mt-2 text-xs text-[#64748b]">
